@@ -65,6 +65,13 @@ supBoard.onWipedOut = (reason = 'wave') => {
 supBoard.onReset = () => {
   boardHud.showToast('OUT BACK AT DAWN — 5\'4" FINLESS PAULOWNIA ALAIA', 2.2);
 };
+supBoard.onBuoyBounce = (impactSpeed = 4.0) => {
+  const strength = Math.min(1.0, Math.max(0.75, impactSpeed / 6.0));
+  xrRig.pulseBothHaptics(strength, 175);
+  if (coastalAudio.triggerBuoyThud) coastalAudio.triggerBuoyThud(strength);
+  else coastalAudio.triggerSplash(0.90);
+  boardHud.showToast('THUD! BOUNCED OFF THE CHANNEL BUOY', 1.6);
+};
 
 boardHud.showToast('SLIPSTREAM · 5\'4" FINLESS ALAIA · DAWN SANDBAR REFORM', 4.0);
 
