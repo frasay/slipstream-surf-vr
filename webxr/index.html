@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Slipstream — SURF VR | Dawn Sandbar Finless Alaia WebXR Surf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,WONK,wght@1,9..144,100,1,900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600;800&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f4e7ce;
+      --stock: #faf1de;
+      --ink: #1f1510;
+      --umber: #5a4638;
+      --kelp: #3b6e4c;
+      --break-primary: #d1583b;
+      --break-secondary: #1e6e75;
+      --break-kelp: #3b6e4c;
+      --break-sun: #f0b14b;
+      --break-sky: #f5c9bc;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1b2a2e;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    canvas { display: block; }
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Warm translucent sunlit veil over the live 3D WebGL ocean */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 16px;
+      z-index: 20;
+      background:
+        radial-gradient(ellipse 85% 60% at 50% 18%, rgba(232, 163, 23, 0.22), transparent 65%),
+        rgba(31, 21, 16, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #overlay.hidden { display: none; }
+
+    /* 1970s Sun-Funk Surf-Film Vinyl Sleeve Jacket */
+    .vinyl-jacket {
+      width: 100%;
+      max-width: 648px;
+      margin: auto 0;
+      flex-shrink: 0;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 8px 8px 0 var(--ink);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    /* Bold 70s Anime Cel-Art Sun & 3-Layer Wave Ribbons Banner */
+    .cel-banner {
+      position: relative;
+      height: clamp(86px, 16vh, 138px);
+      border-bottom: 2.5px solid var(--ink);
+      overflow: hidden;
+      background: var(--break-sky);
+    }
+    .cel-banner svg { width: 100%; height: 100%; display: block; }
+    .sleeve-edition {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: var(--stock);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .sleeve-board {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: var(--ink);
+      color: var(--break-sun);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .jacket-body {
+      padding: 16px 24px 18px;
+    }
+
+    /* Groovy 1970s Swash Serif Title (Flat Pigment + Espresso Outline + Hard Print Shadow) */
+    h1.groovy-title {
+      font-family: "Fraunces", "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-weight: 900;
+      font-variation-settings: "SOFT" 100, "WONK" 1;
+      font-size: clamp(38px, 7.6vw, 66px);
+      line-height: 0.96;
+      letter-spacing: -0.015em;
+      max-width: 100%;
+      color: var(--break-sun);
+      -webkit-text-stroke: 2.2px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 3px 3px 0 var(--break-primary), 6px 6px 0 var(--ink);
+      margin-bottom: 9px;
+      user-select: none;
+    }
+
+    /* Retro SURF VR Vinyl Label Stamp */
+    .surf-vr-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--ink);
+      color: var(--cream);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 17px;
+      margin-bottom: 10px;
+    }
+    .stripes { display: flex; gap: 3px; }
+    .stripes i {
+      display: block;
+      width: 6px;
+      height: 10px;
+      border-radius: 2px;
+      transform: skewX(-16deg);
+    }
+    .surf-vr-stamp span {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.36em;
+      padding-left: 0.36em;
+    }
+
+    p.tagline {
+      max-width: 500px;
+      margin: 0 auto 10px;
+      font-size: 13.4px;
+      line-height: 1.48;
+      color: #3a2d24;
+    }
+
+    .vr-status {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--break-primary);
+      margin-bottom: 11px;
+      min-height: 17px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      max-width: 410px;
+      margin: 0 auto 12px;
+    }
+    button.primary, button.secondary {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      padding: 13px 18px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.13s var(--ease), box-shadow 0.13s var(--ease);
+    }
+    button.primary {
+      background: var(--break-primary);
+      color: var(--stock);
+    }
+    button.secondary {
+      background: var(--stock);
+      color: var(--ink);
+    }
+    button.primary:hover:not(:disabled), button.secondary:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    button.primary:active:not(:disabled), button.secondary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    button.primary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .audio-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--stock);
+      color: var(--ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 13px;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s var(--ease);
+    }
+    .pill-btn::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--kelp);
+      border: 1.5px solid var(--ink);
+    }
+    .pill-btn.is-off { opacity: 0.52; }
+    .pill-btn.is-off::before { background: transparent; }
+    .pill-btn:hover { transform: translate(-1px, -1px); }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 2px dashed rgba(31, 21, 16, 0.28);
+      text-align: left;
+    }
+    .ctrl-col h3 {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--break-primary);
+      margin-bottom: 3px;
+    }
+    .ctrl-col p {
+      font-size: 11.2px;
+      line-height: 1.42;
+      color: var(--umber);
+    }
+    .key-strip {
+      margin-top: 9px;
+      font-size: 10.5px;
+      color: var(--umber);
+    }
+    .key-strip code {
+      display: inline-block;
+      padding: 1px 5px;
+      margin: 0 2px;
+      border-radius: 4px;
+      background: var(--stock);
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    @keyframes celFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .cel-float { animation: celFloat 6.5s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .cel-float { animation: none; } }
+
+    @media (max-height: 780px) {
+      .cel-banner { height: 92px; }
+      .jacket-body { padding: 11px 20px 13px; }
+      h1.groovy-title { font-size: clamp(34px, 6.2vw, 52px); margin-bottom: 6px; }
+      .surf-vr-stamp { margin-bottom: 7px; padding: 3px 14px; }
+      p.tagline { font-size: 12.6px; margin-bottom: 7px; }
+      .vr-status { margin-bottom: 8px; }
+      .actions { gap: 7px; margin-bottom: 9px; }
+      button.primary, button.secondary { padding: 10px 16px; font-size: 12px; }
+      .audio-pills { margin-bottom: 9px; }
+      .controls-grid { padding-top: 9px; }
+      .key-strip { margin-top: 6px; }
+    }
+
+    @media (max-width: 560px) {
+      .cel-banner { height: 104px; }
+      .jacket-body { padding: 13px 15px 15px; }
+      .controls-grid { grid-template-columns: 1fr; text-align: center; gap: 8px; }
+    }
+
+    /* Matching 70s Sun-Funk Floating Desktop Controls */
+    #floating-bar {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      display: none;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      z-index: 15;
+    }
+    #floating-bar.visible { display: flex; }
+    .mini-btn {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s var(--ease), background 0.12s ease;
+    }
+    .mini-btn:hover {
+      background: var(--break-sun);
+      transform: translate(-1px, -1px);
+    }
+
+    /* Matching 70s Sun-Funk Touch Carve Pad */
+    #touch-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 16;
+      user-select: none;
+      touch-action: none;
+    }
+    #touch-controls.visible { display: flex; }
+    #carve-pad {
+      position: relative;
+      width: min(320px, 84vw);
+      height: 56px;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 30px;
+      box-shadow: 5px 5px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+    #carve-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 42px;
+      height: 42px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--break-primary);
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <div class="vinyl-jacket">
+      <div class="cel-banner">
+        <span class="sleeve-edition mono">SIDE A · NO. 07</span>
+        <span class="sleeve-board mono">5'4" FINLESS ALAIA</span>
+        <svg viewBox="0 0 650 146" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect x="0" y="0" width="650" height="146" fill="#f5c9bc"/>
+          <polygon points="150,0 265,0 385,146 245,146" fill="#faf1de" opacity="0.42"/>
+          <polygon points="340,0 415,0 535,146 445,146" fill="#faf1de" opacity="0.28"/>
+          <g class="cel-float">
+            <circle cx="325" cy="82" r="52" fill="#d1583b" stroke="#1f1510" stroke-width="2.6"/>
+            <circle cx="325" cy="82" r="34" fill="#f0b14b" stroke="#1f1510" stroke-width="2.2"/>
+            <circle cx="325" cy="82" r="16" fill="#faf1de"/>
+          </g>
+          <path d="M-10 100 C95 74, 205 120, 330 92 C455 66, 555 112, 660 88 L660 156 L-10 156 Z" fill="#1e6e75" stroke="#1f1510" stroke-width="2.6"/>
+          <path d="M-10 116 C110 96, 225 134, 355 110 C475 88, 575 126, 660 108 L660 156 L-10 156 Z" fill="#3b6e4c" stroke="#1f1510" stroke-width="2.4"/>
+          <path d="M-10 132 C130 118, 260 142, 410 126 C520 114, 595 136, 660 128 L660 156 L-10 156 Z" fill="#d1583b" stroke="#1f1510" stroke-width="2.2"/>
+        </svg>
+      </div>
+
+      <div class="jacket-body">
+        <h1 class="groovy-title">Slipstream</h1>
+        <div class="surf-vr-stamp mono">
+          <div class="stripes">
+            <i style="background:#d1583b"></i>
+            <i style="background:#f0b14b"></i>
+            <i style="background:#3b6e4c"></i>
+          </div>
+          <span>SURF VR</span>
+          <div class="stripes">
+            <i style="background:#3b6e4c"></i>
+            <i style="background:#f0b14b"></i>
+            <i style="background:#d1583b"></i>
+          </div>
+        </div>
+
+        <p class="tagline">Skim & drift across a luminous pale-rose dawn sandbar reform on a hand-shaped 5'4" oiled Paulownia finless alaia.</p>
+
+        <div id="vr-status" class="vr-status mono">Checking WebXR headset support…</div>
+
+        <div class="actions">
+          <button id="btn-enter-vr" class="primary" disabled>Enter VR →</button>
+          <button id="btn-desktop" class="secondary">Play on Desktop / Tablet</button>
+        </div>
+
+        <div class="audio-pills">
+          <button id="btn-intro-song" class="pill-btn" type="button">Song: ON</button>
+          <button id="btn-intro-sound" class="pill-btn" type="button">Sound: ON</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-col">
+            <h3>Skim & Drift</h3>
+            <p>Tilt arms rail-to-rail to release the tail and drift across the sandbar.</p>
+          </div>
+          <div class="ctrl-col">
+            <h3>Stall & Trim</h3>
+            <p>Left Trigger stalls rail in the pocket. Right Trigger locks high-line skim.</p>
+          </div>
+          <div class="ctrl-col">
+            <h3>Lineup & Menu</h3>
+            <p>A / X resets out back. Left Stick opens Settings (Swell, Direction, Song).</p>
+          </div>
+        </div>
+
+        <div class="key-strip mono">
+          Desktop: <code>A/D</code> carve · <code>S/W</code> stall/trim · <code>1</code> swell · <code>J</code> song · <code>N</code> sound · <code>R</code> reset · <code>M</code> menu
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="floating-bar">
+    <button id="btn-reenter-vr" class="mini-btn" style="display:none;">Enter VR</button>
+    <button id="btn-wave" class="mini-btn">Swell: Sandbar Reform (2.2m)</button>
+    <button id="btn-song" class="mini-btn">Song: ON</button>
+    <button id="btn-sound" class="mini-btn">Sound: ON</button>
+    <button id="btn-lineup" class="mini-btn">Out Back (R)</button>
+    <button id="btn-menu" class="mini-btn">Settings (M)</button>
+  </div>
+
+  <div id="touch-controls">
+    <div id="carve-pad">
+      <span>◀ CARVE LEFT</span>
+      <span>CARVE RIGHT ▶</span>
+      <div id="carve-knob"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
